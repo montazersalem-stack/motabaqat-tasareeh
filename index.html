@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="theme-color" content="#123b32">
+<title>مطابقة التصاريح</title>
+<style>
+:root{--green:#123b32;--green2:#1d6652;--bg:#f3f6f4;--red:#b42318;--redbg:#fff0ee;--muted:#64748b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,Arial,sans-serif;color:#17231f}
+header{background:linear-gradient(135deg,#0d3029,#1c5b49);color:white;padding:24px 18px 28px;border-radius:0 0 24px 24px}
+header h1{font-size:23px;margin:0 0 7px}header p{margin:0;color:#d5e7df;font-size:13px;line-height:1.7}
+main{max-width:680px;margin:0 auto;padding:16px}
+.card{background:white;border:1px solid #e3eae6;border-radius:17px;padding:16px;margin:0 0 13px;box-shadow:0 4px 16px #193c2c0a}
+h2{font-size:17px;margin:0 0 12px}.sub{color:var(--muted);font-size:12px;line-height:1.7}
+.uploads{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.upload{display:block;border:1.5px dashed #9bb6a9;border-radius:14px;padding:15px 9px;text-align:center;background:#f8fbf9;min-height:118px}
+.upload b{display:block;margin:7px 0 4px;font-size:14px}.upload span{font-size:11px;color:var(--muted)}
+input[type=file]{display:none}.count{font-weight:700;color:var(--green2);font-size:12px;margin-top:6px}
+button{border:0;border-radius:12px;padding:14px 16px;font-weight:700;font-size:15px;cursor:pointer}
+.primary{background:var(--green);color:white;width:100%;margin-top:13px}.secondary{background:#edf3ef;color:var(--green);padding:9px 12px;font-size:12px}
+button:disabled{opacity:.5;cursor:wait}
+.progress{height:8px;background:#e7eee9;border-radius:10px;overflow:hidden;margin:12px 0}.bar{height:100%;width:0;background:#23845f;transition:width .2s}
+.status{font-size:13px;color:#40564b;line-height:1.7;min-height:22px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.stat{background:#f5f8f6;border-radius:12px;padding:11px;text-align:center}.stat strong{display:block;font-size:22px}.stat small{font-size:11px;color:var(--muted)}
+.item{padding:12px;border-radius:11px;margin:7px 0;line-height:1.7;font-size:14px;border:1px solid #e6ece8}
+.item.new{background:var(--redbg);border-color:#f3c4bf;color:#8f1d16}.item.match{background:#f3faf6;border-color:#d5e9dc}
+.tag{float:left;font-size:11px;font-weight:700}.new .tag{color:var(--red)}.match .tag{color:#18734c}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+textarea{width:100%;min-height:90px;border:1px solid #d6e0da;border-radius:10px;padding:10px;font:14px inherit;direction:rtl}
+.note{background:#fff8e7;border:1px solid #f0dfaa;border-radius:12px;padding:12px;font-size:12px;line-height:1.8;color:#66511c}
+footer{text-align:center;color:#7b8981;font-size:11px;padding:8px 0 25px}
+@media(max-width:380px){.uploads{grid-template-columns:1fr}.upload{min-height:90px}}
+</style>
+</head>
+<body>
+<header><h1>نظام مطابقة التصاريح</h1><p>ارفع صور التصريح القديم والجديد، واستخرج الأسماء وقارنها. الأسماء غير الموجودة في القديم تظهر بالأحمر.</p></header>
+<main>
+<section class="card">
+<h2>1. اختر الصور</h2>
+<div class="uploads">
+<label class="upload"><div style="font-size:25px">📄</div><b>التصريح القديم</b><span>صورة واحدة أو عدة صور</span><div class="count" id="oldCount">لم يتم اختيار صور</div><input id="oldFiles" type="file" accept="image/*" multiple></label>
+<label class="upload"><div style="font-size:25px">🆕</div><b>التصريح الجديد</b><span>صورة واحدة أو عدة صور</span><div class="count" id="newCount">لم يتم اختيار صور</div><input id="newFiles" type="file" accept="image/*" multiple></label>
+</div>
+<button class="primary" id="go">ابدأ قراءة الأسماء والمطابقة</button>
+<div class="progress"><div class="bar" id="bar"></div></div><div class="status" id="status">جاهز. اختر الصور أولاً.</div>
+</section>
+<section class="card" id="results" hidden>
+<h2>2. نتيجة المقارنة</h2>
+<div class="stats"><div class="stat"><strong id="total">0</strong><small>أسماء بالجديد</small></div><div class="stat"><strong id="matched">0</strong><small>موجودة بالقديم</small></div><div class="stat"><strong id="added" style="color:#b42318">0</strong><small>غير موجودة بالقديم</small></div></div>
+<div class="actions"><button class="secondary" id="onlyNew">عرض الأسماء الجديدة فقط</button><button class="secondary" id="allNames">عرض الكل</button><button class="secondary" id="download">تنزيل تقرير TXT</button></div>
+<div id="list"></div>
+<div class="note">راجع الأسماء الحمراء مع الصورة الأصلية قبل اعتمادها. قراءة الصور العربية قد تخطئ، خصوصاً إذا كانت الصورة غير واضحة أو الخط صغيراً. هذه النسخة لا تعتمد قراراً رسمياً تلقائياً.</div>
+</section>
+<section class="card">
+<h2>طريقة الاستخدام</h2>
+<p class="sub">اختَر صور التصريح القديم ثم صور التصريح الجديد، وبعدها اضغط زر المطابقة. يجب أن تكون الأسماء واضحة ومعتدلة الاتجاه وبإضاءة جيدة. تتم معالجة الصور داخل المتصفح بعد تحميل محرك القراءة.</p>
+</section>
+<footer>نسخة تجريبية — لا ترفع صوراً حساسة على جهاز أو موقع لا تثق به.</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+let oldRows=[],newRows=[],showOnlyNew=false,worker=null;
+$('oldFiles').onchange=e=>$('oldCount').textContent=e.target.files.length+' صورة مختارة';
+$('newFiles').onchange=e=>$('newCount').textContent=e.target.files.length+' صورة مختارة';
+function clean(s){return s.normalize('NFKC').replace(/[ًٌٍَُِّْـٰ]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim().toLowerCase()}
+function linesFrom(text){return text.split(/\n/).map(x=>x.replace(/[|¦]/g,' ').replace(/\s+/g,' ').trim()).filter(x=>x.length>=5&&/[\p{L}]/u.test(x))}
+function similarity(a,b){if(a===b)return 1;let A=clean(a).split(' ').filter(Boolean),B=clean(b).split(' ').filter(Boolean);if(!A.length||!B.length)return 0;let common=A.filter(x=>B.includes(x)).length;return common/Math.max(A.length,B.length)}
+function isMatch(name,old){let n=clean(name);return old.some(o=>{let c=clean(o);return n===c || similarity(n,c)>=.82 || (n.length>12&&c.length>12&&(n.includes(c)||c.includes(n)))})}
+async function readFiles(files,label,offset,total){let out=[];for(let i=0;i<files.length;i++){ $('status').textContent=`قراءة ${label}: الصورة ${i+1} من ${files.length}...`;let r=await worker.recognize(files[i]);out.push(...linesFrom(r.data.text));$('bar').style.width=Math.round((offset+(i+1)/files.length*(total-offset))*100)+'%';}return [...new Set(out.map(x=>x.trim()))]}
+$('go').onclick=async()=>{let of=[...$('oldFiles').files],nf=[...$('newFiles').files];if(!of.length||!nf.length){$('status').textContent='اختَر صورة واحدة على الأقل لكل تصريح.';return}if(!window.Tesseract){$('status').textContent='تعذر تحميل محرك القراءة. تحقق من الإنترنت وأعد فتح الصفحة.';return}
+$('go').disabled=true;$('results').hidden=true;$('bar').style.width='0%';
+try{worker=await Tesseract.createWorker('ara+eng',1,{logger:m=>{if(m.status==='recognizing text')$('status').textContent='جاري قراءة النصوص... '+Math.round((m.progress||0)*100)+'%'}});oldRows=await readFiles(of,'التصريح القديم',0,.45);newRows=await readFiles(nf,'التصريح الجديد',.45,1);worker.terminate();worker=null;render();$('results').hidden=false;$('status').textContent='اكتملت القراءة والمقارنة. راجع الأسماء والنتائج.';$('bar').style.width='100%'}catch(e){$('status').textContent='حدث خطأ أثناء القراءة: '+e.message+' — تحقق من الإنترنت وجودة الصور.';if(worker){worker.terminate();worker=null}}finally{$('go').disabled=false}};
+function render(){let added=newRows.filter(n=>!isMatch(n,oldRows)),matched=newRows.filter(n=>isMatch(n,oldRows));$('total').textContent=newRows.length;$('matched').textContent=matched.length;$('added').textContent=added.length;let rows=showOnlyNew?added:newRows;$('list').innerHTML=rows.map(n=>{let yes=isMatch(n,oldRows);return `<div class="item ${yes?'match':'new'}"><span class="tag">${yes?'موجود بالقديم':'غير موجود بالقديم'}</span><b>${escapeHtml(n)}</b></div>`}).join('')||'<p class="sub">لم يتم استخراج أسماء واضحة. جرّب صوراً أوضح.</p>'}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('onlyNew').onclick=()=>{showOnlyNew=true;render()};$('allNames').onclick=()=>{showOnlyNew=false;render()};
+$('download').onclick=()=>{let added=newRows.filter(n=>!isMatch(n,oldRows));let content='الأسماء الموجودة في التصريح الجديد وغير الموجودة في القديم\n\n'+added.join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+content],{type:'text/plain;charset=utf-8'}));a.download='اسماء_جديدة.txt';a.click();URL.revokeObjectURL(a.href)};
+</script>
+</body></html>
